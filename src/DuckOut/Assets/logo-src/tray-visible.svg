@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <title>DuckOut: visible</title>
+  <defs>
+  <linearGradient id="bgCalm" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#4C41A3"/><stop offset="1" stop-color="#1F1A52"/>
+  </linearGradient>
+  <linearGradient id="bgAlert" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#E5533A"/><stop offset="1" stop-color="#9E2416"/>
+  </linearGradient>
+  <radialGradient id="glow" cx="0.5" cy="0.55" r="0.5">
+    <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.20"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+  </radialGradient>
+  <g id="base">
+    <ellipse cx="0" cy="80" rx="38" ry="33" fill="#6E4120"/>
+    <ellipse cx="0" cy="88" rx="23" ry="21" fill="#E8B98B"/>
+    <circle cx="-45" cy="2" r="17" fill="#86522A"/><circle cx="-45" cy="2" r="9" fill="#E8B98B"/>
+    <circle cx="45" cy="2" r="17" fill="#86522A"/><circle cx="45" cy="2" r="9" fill="#E8B98B"/>
+    <circle cx="0" cy="0" r="42" fill="#86522A"/>
+    <path d="M-11 -38 Q-5 -57 3 -42 Q10 -55 12 -37 Z" fill="#86522A"/>
+    <circle cx="-14" cy="-4" r="17" fill="#F4D0A8"/><circle cx="14" cy="-4" r="17" fill="#F4D0A8"/>
+    <ellipse cx="0" cy="15" rx="27" ry="20" fill="#F4D0A8"/>
+    <circle cx="-25" cy="13" r="5" fill="#EE9F86" opacity="0.55"/><circle cx="25" cy="13" r="5" fill="#EE9F86" opacity="0.55"/>
+    <ellipse cx="-3.5" cy="8" rx="2" ry="1.5" fill="#5A3519"/><ellipse cx="3.5" cy="8" rx="2" ry="1.5" fill="#5A3519"/>
+  </g>
+  <g id="eyesOpen">
+    <circle cx="-13" cy="-4" r="5" fill="#2A170C"/><circle cx="13" cy="-4" r="5" fill="#2A170C"/>
+    <circle cx="-11.3" cy="-5.8" r="1.7" fill="#FFFFFF"/><circle cx="14.7" cy="-5.8" r="1.7" fill="#FFFFFF"/>
+  </g>
+  <g id="eyesWide">
+    <circle cx="-13" cy="-4" r="6.5" fill="#FFFFFF"/><circle cx="13" cy="-4" r="6.5" fill="#FFFFFF"/>
+    <circle cx="-12.5" cy="-3.5" r="4" fill="#2A170C"/><circle cx="13.5" cy="-3.5" r="4" fill="#2A170C"/>
+  </g>
+  <g id="eyesShut" fill="none" stroke="#2A170C" stroke-width="3" stroke-linecap="round">
+    <path d="M-19 -5 Q-13 1 -7 -5"/><path d="M7 -5 Q13 1 19 -5"/>
+  </g>
+  <path id="smile" d="M-9 20 Q0 27 9 20" fill="none" stroke="#5A3519" stroke-width="2.8" stroke-linecap="round"/>
+  </defs>
+  <clipPath id="badge"><rect width="512" height="512" rx="112"/></clipPath>
+  <rect width="512" height="512" rx="112" fill="url(#bgCalm)"/>
+  <ellipse cx="256" cy="300" rx="235" ry="195" fill="url(#glow)"/>
+  <g clip-path="url(#badge)"><g transform="translate(256 290) scale(3.25)">    <use href="#base"/><use href="#eyesOpen"/><use href="#smile"/>
+    <path d="M-30 60 Q-40 78 -26 96" fill="none" stroke="#6E4120" stroke-width="14" stroke-linecap="round"/><path d="M30 60 Q40 78 26 96" fill="none" stroke="#6E4120" stroke-width="14" stroke-linecap="round"/>
+    <ellipse cx="-24" cy="98" rx="11" ry="9" fill="#F4D0A8" stroke="#B9804F" stroke-width="2.2"/><ellipse cx="24" cy="98" rx="11" ry="9" fill="#F4D0A8" stroke="#B9804F" stroke-width="2.2"/></g></g>
+</svg>

@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/logo.png" width="180" alt="DuckOut logo: three monkeys covering their eyes, ears and mouth"></p>
+
 # DuckOut
 
 A Windows tray utility for Microsoft Teams (new Teams, `ms-teams.exe`). Press one hotkey and your mic

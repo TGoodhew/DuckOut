@@ -123,8 +123,8 @@ public class TrayTests : IDisposable
     // ---- icons ----
 
     [Theory]
-    [InlineData("duckout.ico")]
-    [InlineData("duckout-hidden.ico")]
+    [InlineData("tray-visible.ico")]
+    [InlineData("tray-hidden.ico")]
     public void Icons_AreEmbedded_AndLoadAtTraySizes(string name)
     {
         using var stream = typeof(CountdownOverlay).Assembly.GetManifestResourceStream(name);

@@ -59,8 +59,8 @@ internal sealed class TrayApplicationContext : ApplicationContext, INotifier, IH
         }
         _ui = SynchronizationContext.Current!;
 
-        _normalIcon = LoadIcon("duckout.ico");
-        _hiddenIcon = LoadIcon("duckout-hidden.ico");
+        _normalIcon = LoadIcon("tray-visible.ico");
+        _hiddenIcon = LoadIcon("tray-hidden.ico");
         _overlay = new CountdownOverlay(log) { Corner = _settings.OverlayCorner };
 
         // ---- menu ----

@@ -6,6 +6,7 @@ internal enum RunMode
 {
     Tray,
     Dump,
+    Status,
     Help,
 }
 
@@ -28,13 +29,14 @@ internal static class CommandLine
         DuckOut: hide from a Teams meeting for a few seconds.
 
         Usage:
-          DuckOut.exe                         Run in the tray (Phase 2+).
+          DuckOut.exe                         Run in the tray (the hotkey hides you).
+          DuckOut.exe --status                Show the meeting's mic and camera state (read-only).
           DuckOut.exe --dump [options]        Write a UI Automation dump of the Teams meeting window.
           DuckOut.exe --help
 
         Dump options:
           --label <text>      Appended to the file name, e.g. mic-on_cam-off.
-          --out <dir>         Folder for the dump files (default: current folder).
+          --out <dir>         Folder for the dump files (default: %LOCALAPPDATA%\DuckOut\dumps).
           --all               Include the full tree of every Teams window, not just the meeting window.
           --max-nodes <n>     Stop walking a window after n elements (default 50000).
           --process <name>    Process to inspect instead of ms-teams (no .exe).
@@ -53,6 +55,9 @@ internal static class CommandLine
             {
                 case "--dump":
                     options = options with { Mode = RunMode.Dump };
+                    break;
+                case "--status":
+                    options = options with { Mode = RunMode.Status };
                     break;
                 case "--help" or "-h" or "/?" or "-?":
                     return options with { Mode = RunMode.Help };

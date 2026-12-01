@@ -139,7 +139,7 @@ internal sealed class UiaSnapshotter : IDisposable
                     {
                         children = element.FindAllChildren();
                     }
-                    catch (Exception ex) when (IsUiaFailure(ex))
+                    catch (Exception ex) when (UiaErrors.IsUiaFailure(ex))
                     {
                         node.Error = $"children unreadable: {ex.GetType().Name}: {ex.Message}";
                         continue;
@@ -165,7 +165,7 @@ internal sealed class UiaSnapshotter : IDisposable
                 return new CaptureResult(root, count, truncated, stopwatch.Elapsed, null);
             }
         }
-        catch (Exception ex) when (IsUiaFailure(ex))
+        catch (Exception ex) when (UiaErrors.IsUiaFailure(ex))
         {
             return new CaptureResult(null, 0, false, stopwatch.Elapsed, $"{ex.GetType().Name}: {ex.Message}");
         }
@@ -183,7 +183,7 @@ internal sealed class UiaSnapshotter : IDisposable
             {
                 return f.TryGetPropertyValue(id, out object? value) ? value : null;
             }
-            catch (Exception ex) when (IsUiaFailure(ex))
+            catch (Exception ex) when (UiaErrors.IsUiaFailure(ex))
             {
                 return null;
             }
@@ -257,12 +257,4 @@ internal sealed class UiaSnapshotter : IDisposable
         _ => NullIfEmpty(Format(value)),
     };
 
-    internal static bool IsUiaFailure(Exception ex) =>
-        ex is System.Runtime.InteropServices.COMException
-            or TimeoutException
-            or UnauthorizedAccessException
-            or InvalidOperationException
-            or ArgumentException
-            or NotSupportedException
-            or FlaUI.Core.Exceptions.FlaUIException;
 }

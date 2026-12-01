@@ -40,7 +40,11 @@ if (-not $SkipTests) {
     Invoke-Step 'dotnet test' { dotnet test $solution -c $Configuration --nologo }
 }
 
-if (Test-Path $out) { Remove-Item $out -Recurse -Force }
+# Remove only what this script produces. Never empty the folder: other files may live there.
+foreach ($name in 'DuckOut.exe', 'DuckOut.pdb') {
+    $old = Join-Path $out $name
+    if (Test-Path $old) { Remove-Item $old -Force }
+}
 
 Invoke-Step 'dotnet publish (single-file, self-contained, win-x64)' {
     dotnet publish $project -c $Configuration -r win-x64 --self-contained true --nologo `

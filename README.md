@@ -24,7 +24,7 @@ It reads each button's state first and never toggles blind.
 ```
 
 This writes `dump-<timestamp>-<label>.txt` (the meeting control bar's buttons with every state signal,
-then the full UIA tree) and `dump-<timestamp>-<label>.controls.json` to the current folder. It only reads:
+then the full UIA tree) and `dump-<timestamp>-<label>.controls.json` to `%LOCALAPPDATA%\DuckOut\dumps` (or `--out <dir>`). It only reads:
 nothing is clicked and focus doesn't move. Run `DuckOut.exe --help` for options.
 
 Dumps contain meeting titles and participant names. They're git-ignored; don't commit them.

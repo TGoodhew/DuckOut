@@ -12,6 +12,7 @@ internal static class ExitCodes
     public const int Error = 1;
     public const int NoMeeting = 2;
     public const int TeamsNotRunning = 3;
+    public const int AlreadyRunning = 4;
     public const int Usage = 64;
 }
 
@@ -50,7 +51,7 @@ internal static class DumpCommand
                 {
                     snapshotter.WarmUp(w.Handle);
                 }
-                catch (Exception ex) when (UiaSnapshotter.IsUiaFailure(ex))
+                catch (Exception ex) when (UiaErrors.IsUiaFailure(ex))
                 {
                     // The real capture below records the error.
                 }
@@ -94,7 +95,7 @@ internal static class DumpCommand
             buttons,
             options.AllWindows);
 
-        string directory = Path.GetFullPath(options.OutputDirectory ?? Environment.CurrentDirectory);
+        string directory = Path.GetFullPath(options.OutputDirectory ?? Infrastructure.AppPaths.DumpDirectory);
         Directory.CreateDirectory(directory);
         string stem = DumpReport.FileStem(capturedAt, options.Label);
         string textPath = Path.Combine(directory, stem + ".txt");

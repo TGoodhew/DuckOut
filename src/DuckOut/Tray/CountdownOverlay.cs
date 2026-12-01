@@ -17,8 +17,9 @@ internal sealed class CountdownOverlay : Form
 {
     public const string Emoji = "🙈";
     private const int MarginPx = 24;
-    private const TextFormatFlags Flags =
-        TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine | TextFormatFlags.VerticalCenter;
+    private const TextFormatFlags MeasureFlags =
+        TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine;
+    private const TextFormatFlags DrawFlags = MeasureFlags | TextFormatFlags.VerticalCenter;
 
     private readonly Font _emojiFont = new("Segoe UI Emoji", 15f, FontStyle.Regular, GraphicsUnit.Point);
     private readonly Font _textFont = new("Segoe UI", 15f, FontStyle.Bold, GraphicsUnit.Point);
@@ -118,8 +119,8 @@ internal sealed class CountdownOverlay : Form
     protected override void OnPaint(PaintEventArgs e)
     {
         base.OnPaint(e);
-        TextRenderer.DrawText(e.Graphics, Emoji, _emojiFont, _emojiRect, ForeColor, Flags);
-        TextRenderer.DrawText(e.Graphics, _text, _textFont, _textRect, ForeColor, Flags);
+        TextRenderer.DrawText(e.Graphics, Emoji, _emojiFont, _emojiRect, ForeColor, DrawFlags);
+        TextRenderer.DrawText(e.Graphics, _text, _textFont, _textRect, ForeColor, DrawFlags);
     }
 
     protected override void Dispose(bool disposing)
@@ -136,16 +137,30 @@ internal sealed class CountdownOverlay : Form
     /// <summary>Fixed size for the widest text, so the badge doesn't change width as it counts down.</summary>
     private void ComputeLayout()
     {
-        int padX = Scale(14), padY = Scale(8), gap = Scale(8);
-        var emoji = TextRenderer.MeasureText(Emoji, _emojiFont, Size.Empty, Flags);
-        var widest = new[] { "Hidden — 10", "Restoring…" }
-            .Select(t => TextRenderer.MeasureText(t, _textFont, Size.Empty, Flags))
-            .Aggregate((a, b) => new Size(Math.Max(a.Width, b.Width), Math.Max(a.Height, b.Height)));
-        int height = Math.Max(emoji.Height, widest.Height);
+        var layout = MeasureLayout(_emojiFont, _textFont, Scale(14), Scale(8), Scale(8));
+        _emojiRect = layout.Emoji;
+        _textRect = layout.Text;
+        ClientSize = layout.Client;
+    }
 
-        _emojiRect = new Rectangle(padX, padY, emoji.Width, height);
-        _textRect = new Rectangle(padX + emoji.Width + gap, padY, widest.Width, height);
-        ClientSize = new Size(_textRect.Right + padX, height + 2 * padY);
+    internal readonly record struct OverlayLayout(Rectangle Emoji, Rectangle Text, Size Client);
+
+    /// <summary>
+    /// Where the emoji and text go, and the client size. Measures with <see cref="MeasureFlags"/> (no
+    /// VerticalCenter: DrawText's measuring mode returns about half the real height with it) and never
+    /// lets the row be shorter than the fonts' line height, so nothing is clipped.
+    /// </summary>
+    internal static OverlayLayout MeasureLayout(Font emojiFont, Font textFont, int padX, int padY, int gap)
+    {
+        var emoji = TextRenderer.MeasureText(Emoji, emojiFont, Size.Empty, MeasureFlags);
+        var widest = new[] { "Hidden — 10", "Restoring…" }
+            .Select(t => TextRenderer.MeasureText(t, textFont, Size.Empty, MeasureFlags))
+            .Aggregate((a, b) => new Size(Math.Max(a.Width, b.Width), Math.Max(a.Height, b.Height)));
+        int height = new[] { emoji.Height, widest.Height, emojiFont.Height, textFont.Height }.Max();
+
+        var emojiRect = new Rectangle(padX, padY, emoji.Width, height);
+        var textRect = new Rectangle(padX + emoji.Width + gap, padY, widest.Width, height);
+        return new OverlayLayout(emojiRect, textRect, new Size(textRect.Right + padX, height + 2 * padY));
     }
 
     private int Scale(int px) => LogicalToDeviceUnits(px);

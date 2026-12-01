@@ -43,6 +43,25 @@ public class TrayTests : IDisposable
         Assert.Equal(new Point(x, y), point);
     }
 
+    [Theory]
+    [InlineData(15f)]
+    [InlineData(22.5f)] // 150 % scaling
+    [InlineData(30f)]   // 200 % scaling
+    public void Overlay_IsTallEnoughForItsText(float points)
+    {
+        // Regression: measuring with VerticalCenter returned ~half the real height, so the badge was
+        // 31 px tall for 27 px text plus 16 px padding, and the glyphs were clipped.
+        using var emoji = new Font("Segoe UI Emoji", points, FontStyle.Regular, GraphicsUnit.Point);
+        using var text = new Font("Segoe UI", points, FontStyle.Bold, GraphicsUnit.Point);
+        var layout = CountdownOverlay.MeasureLayout(emoji, text, padX: 14, padY: 8, gap: 8);
+
+        Assert.True(layout.Text.Height >= text.Height, $"text row {layout.Text.Height} < font height {text.Height}");
+        Assert.True(layout.Emoji.Height >= emoji.Height, $"emoji row {layout.Emoji.Height} < font height {emoji.Height}");
+        Assert.Equal(layout.Text.Height + 16, layout.Client.Height);
+        Assert.True(layout.Text.Right + 14 <= layout.Client.Width);
+        Assert.True(layout.Text.Left >= layout.Emoji.Right);
+    }
+
     // ---- start with Windows ----
 
     [Fact]

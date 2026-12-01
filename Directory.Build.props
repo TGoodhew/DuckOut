@@ -1,0 +1,15 @@
+<Project>
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <Deterministic>true</Deterministic>
+
+    <Version>0.1.0</Version>
+    <Company>The Schnauzer Group LLC</Company>
+    <Product>DuckOut</Product>
+    <Copyright>© 2026 The Schnauzer Group LLC</Copyright>
+  </PropertyGroup>
+</Project>

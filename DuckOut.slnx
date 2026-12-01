@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/DuckOut/DuckOut.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/DuckOut.Tests/DuckOut.Tests.csproj" />
+  </Folder>
+</Solution>

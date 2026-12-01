@@ -1,0 +1,15 @@
+bin/
+obj/
+artifacts/
+.vs/
+.vscode/
+*.user
+TestResults/
+
+# Discovery dumps contain meeting titles and participant names: keep them out of git.
+dump-*.txt
+dump-*.json
+dumps/
+
+# Signing account details never live in this repo.
+metadata.json

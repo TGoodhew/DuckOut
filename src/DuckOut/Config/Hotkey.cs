@@ -91,10 +91,33 @@ internal readonly record struct Hotkey(HotkeyModifiers Modifiers, Keys Key)
             return false;
         }
 
-        hotkey = new Hotkey(modifiers, key);
+        var candidate = new Hotkey(modifiers, key);
+        if (TeamsConflict(candidate) is { } teamsAction)
+        {
+            error = $"{candidate} is Teams' own shortcut for \"{teamsAction}\". If DuckOut weren't running, it would do that instead.";
+            return false;
+        }
+
+        hotkey = candidate;
         error = null;
         return true;
     }
+
+    /// <summary>
+    /// Teams meeting shortcuts a DuckOut hotkey must never collide with. Ctrl+Shift+M/O/H/K/E come from the
+    /// AcceleratorKey values in the Phase 1 dumps; Ctrl+Space is Teams' hold-to-unmute.
+    /// </summary>
+    private static readonly Dictionary<Hotkey, string> TeamsShortcuts = new()
+    {
+        [new(HotkeyModifiers.Control, Keys.Space)] = "hold to unmute",
+        [new(HotkeyModifiers.Control | HotkeyModifiers.Shift, Keys.M)] = "mute/unmute",
+        [new(HotkeyModifiers.Control | HotkeyModifiers.Shift, Keys.O)] = "camera on/off",
+        [new(HotkeyModifiers.Control | HotkeyModifiers.Shift, Keys.H)] = "leave the meeting",
+        [new(HotkeyModifiers.Control | HotkeyModifiers.Shift, Keys.K)] = "raise hand",
+        [new(HotkeyModifiers.Control | HotkeyModifiers.Shift, Keys.E)] = "share screen",
+    };
+
+    public static string? TeamsConflict(Hotkey hotkey) => TeamsShortcuts.GetValueOrDefault(hotkey);
 
     private static bool TryParseKey(string text, out Keys key)
     {

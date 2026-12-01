@@ -188,6 +188,7 @@ internal sealed class TeamsMeetingControls : IMeetingControls, IDisposable
         try
         {
             button.Element.Patterns.Invoke.Pattern.Invoke();
+            ReclaimForeground(device);
             return PressResult.Ok();
         }
         catch (Exception ex) when (UiaErrors.IsUiaFailure(ex))
@@ -224,6 +225,7 @@ internal sealed class TeamsMeetingControls : IMeetingControls, IDisposable
         try
         {
             fresh.Element.Patterns.Invoke.Pattern.Invoke();
+            ReclaimForeground(device);
             return PressResult.Ok("on retry");
         }
         catch (Exception ex) when (UiaErrors.IsUiaFailure(ex))
@@ -236,17 +238,40 @@ internal sealed class TeamsMeetingControls : IMeetingControls, IDisposable
 
     public void OperationFinished()
     {
-        var before = _foregroundAtStart;
+        // Chromium can activate its window a moment after Invoke returns: check once more at the end.
+        ReclaimForeground(null);
         _foregroundAtStart = IntPtr.Zero;
-        var now = NativeMethods.GetForegroundWindow();
-        if (before == IntPtr.Zero || now == before || !NativeMethods.IsWindow(before))
+    }
+
+    /// <summary>
+    /// Pressing a Teams button through UIA brings the meeting window to the front (seen in the live test).
+    /// Put the window the user was in straight back, so keystrokes keep going where they were going.
+    /// </summary>
+    private void ReclaimForeground(Device? device)
+    {
+        var before = _foregroundAtStart;
+        if (before == IntPtr.Zero || !NativeMethods.IsWindow(before))
         {
             return;
         }
 
+        var now = NativeMethods.GetForegroundWindow();
+        if (now == before)
+        {
+            return;
+        }
+
+        var sw = System.Diagnostics.Stopwatch.StartNew();
         bool restored = NativeMethods.SetForegroundWindow(before);
-        _log.Warn($"Foreground changed from {IdOf(before)} to {IdOf(now)} during the operation; " +
-                  (restored ? "put it back." : "couldn't put it back."));
+        string when = device is null ? "at the end of the operation" : $"after pressing {device}";
+        if (restored)
+        {
+            _log.Info($"Teams took the foreground {when}; gave it back to {IdOf(before)} in {sw.Elapsed.TotalMilliseconds:F1} ms.");
+        }
+        else
+        {
+            _log.Warn($"Teams took the foreground {when}; couldn't give it back to {IdOf(before)}.");
+        }
     }
 
     public void Dispose()

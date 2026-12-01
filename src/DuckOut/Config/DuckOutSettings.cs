@@ -9,6 +9,8 @@ internal sealed class DuckOutSettings
     public double DurationSeconds { get; set; } = 5;
     public DeviceSelection Devices { get; set; } = DeviceSelection.MicAndCamera;
     public RepeatPressBehavior RepeatPress { get; set; } = RepeatPressBehavior.Extend;
+    public bool ShowOverlay { get; set; } = true;
+    public OverlayCorner OverlayCorner { get; set; } = OverlayCorner.BottomRight;
     public TeamsSettings Teams { get; set; } = new();
     public Dictionary<Device, DeviceSelectorSettings> Selectors { get; set; } = DefaultSelectors();
 
@@ -36,6 +38,14 @@ internal sealed class DuckOutSettings
             OffNameRegex = @"^Turn camera on\b",
         },
     };
+}
+
+internal enum OverlayCorner
+{
+    TopLeft,
+    TopRight,
+    BottomLeft,
+    BottomRight,
 }
 
 internal sealed class TeamsSettings

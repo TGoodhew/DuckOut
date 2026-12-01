@@ -40,6 +40,12 @@ if (-not $SkipTests) {
     Invoke-Step 'dotnet test' { dotnet test $solution -c $Configuration --nologo }
 }
 
+$running = Get-Process DuckOut -ErrorAction SilentlyContinue |
+    Where-Object { $_.Path -and $_.Path.StartsWith($out, [StringComparison]::OrdinalIgnoreCase) }
+if ($running) {
+    throw "DuckOut is running from $out (pid $($running.Id -join ', ')). Exit it from the tray menu, then publish again."
+}
+
 # Remove only what this script produces. Never empty the folder: other files may live there.
 foreach ($name in 'DuckOut.exe', 'DuckOut.pdb') {
     $old = Join-Path $out $name

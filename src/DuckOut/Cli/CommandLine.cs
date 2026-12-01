@@ -7,6 +7,7 @@ internal enum RunMode
     Tray,
     Dump,
     Status,
+    OverlayDemo,
     Help,
 }
 
@@ -31,6 +32,7 @@ internal static class CommandLine
         Usage:
           DuckOut.exe                         Run in the tray (the hotkey hides you).
           DuckOut.exe --status                Show the meeting's mic and camera state (read-only).
+          DuckOut.exe --overlay-demo          Show the countdown overlay for 5 s (to check its corner).
           DuckOut.exe --dump [options]        Write a UI Automation dump of the Teams meeting window.
           DuckOut.exe --help
 
@@ -55,6 +57,9 @@ internal static class CommandLine
             {
                 case "--dump":
                     options = options with { Mode = RunMode.Dump };
+                    break;
+                case "--overlay-demo":
+                    options = options with { Mode = RunMode.OverlayDemo };
                     break;
                 case "--status":
                     options = options with { Mode = RunMode.Status };

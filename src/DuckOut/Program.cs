@@ -26,6 +26,9 @@ internal static class Program
                 ConsoleOutput.Attach();
                 return RunOnWorker(() => StatusCommand.Run(Console.Out), "Status");
 
+            case RunMode.OverlayDemo:
+                return RunOverlayDemo();
+
             case RunMode.Help:
                 ConsoleOutput.Attach();
                 if (options.Error is not null)
@@ -59,6 +62,20 @@ internal static class Program
         var settings = SettingsStore.Load(AppPaths.SettingsPath);
         using var context = new TrayApplicationContext(settings, log);
         Application.Run(context);
+        return ExitCodes.Ok;
+    }
+
+    /// <summary>Shows the countdown overlay for 5 s in the configured corner, then exits.</summary>
+    private static int RunOverlayDemo()
+    {
+        ApplicationConfiguration.Initialize();
+        var settings = SettingsStore.Load(AppPaths.SettingsPath, createIfMissing: false).Settings;
+        using var overlay = new CountdownOverlay(new TextWriterLog(TextWriter.Null)) { Corner = settings.OverlayCorner };
+        using var close = new System.Windows.Forms.Timer { Interval = 5300 };
+        close.Tick += (_, _) => Application.ExitThread();
+        overlay.ShowCountdown(TimeSpan.FromSeconds(5));
+        close.Start();
+        Application.Run();
         return ExitCodes.Ok;
     }
 

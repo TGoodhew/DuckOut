@@ -6,6 +6,8 @@ using DuckOut.Uia;
 
 namespace DuckOut.Discovery;
 
+internal sealed record DumpResult(int ExitCode, string? TextPath, string? MeetingTitle);
+
 internal static class ExitCodes
 {
     public const int Ok = 0;
@@ -21,7 +23,9 @@ internal static class DumpCommand
 {
     private static readonly TimeSpan WarmUpSettle = TimeSpan.FromMilliseconds(750);
 
-    public static int Run(CommandLineOptions options, TextWriter output)
+    public static int Run(CommandLineOptions options, TextWriter output) => Execute(options, output).ExitCode;
+
+    public static DumpResult Execute(CommandLineOptions options, TextWriter output)
     {
         var capturedAt = DateTimeOffset.Now;
         var total = Stopwatch.StartNew();
@@ -31,7 +35,7 @@ internal static class DumpCommand
         if (teams.ProcessIds.Count == 0)
         {
             output.WriteLine($"{processName}.exe isn't running. Nothing to dump.");
-            return ExitCodes.TeamsNotRunning;
+            return new DumpResult(ExitCodes.TeamsNotRunning, null, null);
         }
 
         var visible = teams.Windows.Where(w => w.IsVisible).ToList();
@@ -127,7 +131,7 @@ internal static class DumpCommand
         output.WriteLine($"      {jsonPath}");
         output.WriteLine($"Done in {total.Elapsed.TotalSeconds:F1} s.");
 
-        return meeting is null ? ExitCodes.NoMeeting : ExitCodes.Ok;
+        return new DumpResult(meeting is null ? ExitCodes.NoMeeting : ExitCodes.Ok, textPath, meeting?.Window.Title);
     }
 
     private static string Clip(string s, int max) => s.Length <= max ? s : s[..(max - 1)] + "…";

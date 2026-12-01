@@ -95,6 +95,10 @@ internal static class SettingsStore
         {
             errors.Add("RepeatPress must be Extend, RestoreNow or Ignore.");
         }
+        if (!Enum.IsDefined(s.OverlayCorner))
+        {
+            errors.Add("OverlayCorner must be TopLeft, TopRight, BottomLeft or BottomRight.");
+        }
         if (string.IsNullOrWhiteSpace(s.Teams.ProcessName))
         {
             errors.Add("Teams.ProcessName is required.");

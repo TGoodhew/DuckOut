@@ -146,18 +146,40 @@ Copy-Item (Join-Path $svgDir 'logo.svg') (Join-Path $docs 'logo.svg') -Force
 $work = Join-Path ([IO.Path]::GetTempPath()) ("duckout-logo-" + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory $work | Out-Null
 try {
-    function Render-Png([string]$svgName, [int]$size) {
+    function ConvertTo-Png([string]$svgName, [int]$size) {
         $svgUri = ([Uri](Join-Path $svgDir "$svgName.svg")).AbsoluteUri
         $html = Join-Path $work "$svgName-$size.html"
         Set-Content $html "<!doctype html><html><body style=`"margin:0;background:transparent;overflow:hidden`"><img src=`"$svgUri`" width=`"$size`" height=`"$size`" style=`"display:block`"></body></html>" -Encoding utf8NoBOM
         $png = Join-Path $work "$svgName-$size.png"
-        $edgeArgs = @('--headless=new', '--disable-gpu', '--hide-scrollbars', '--force-device-scale-factor=1',
-            '--default-background-color=00000000', "--user-data-dir=$work\profile", '--allow-file-access-from-files',
-            "--window-size=$size,$size", "--screenshot=$png", ([Uri]$html).AbsoluteUri)
-        $p = Start-Process $Edge -ArgumentList $edgeArgs -PassThru -WindowStyle Hidden
-        if (-not $p.WaitForExit(30000)) { $p.Kill(); throw "Edge timed out rendering $svgName at $size px." }
-        if (-not (Test-Path $png)) { throw "Edge produced no PNG for $svgName at $size px." }
-        return $png
+
+        $edgeLog = ''
+        for ($attempt = 1; $attempt -le 3; $attempt++) {
+            # A fresh throwaway profile per render: Edge allows one browser per profile, so sharing one lets a
+            # render that's still shutting down stall the next. Sync and background networking are off: the
+            # render needs no network, and Edge's sync otherwise logs ERR_ABORTED as each render exits.
+            $tag = "$svgName-$size-$attempt"
+            $edgeArgs = @('--headless=new', '--disable-gpu', '--hide-scrollbars', '--force-device-scale-factor=1',
+                '--default-background-color=00000000', "--user-data-dir=$work\profile-$tag", '--allow-file-access-from-files',
+                '--disable-sync', '--disable-background-networking', '--disable-extensions', '--disable-component-update',
+                '--no-first-run', '--no-default-browser-check', '--log-level=3',
+                "--window-size=$size,$size", "--screenshot=$png", ([Uri]$html).AbsoluteUri)
+
+            # Edge's own output ("N bytes written…") goes to files and is shown only if every attempt fails.
+            $stdout = Join-Path $work "edge-$tag.out.txt"
+            $stderr = Join-Path $work "edge-$tag.err.txt"
+            $p = Start-Process $Edge -ArgumentList $edgeArgs -PassThru -WindowStyle Hidden `
+                -RedirectStandardOutput $stdout -RedirectStandardError $stderr
+            $finished = $p.WaitForExit(20000)
+            if (-not $finished) { $p.Kill($true) }
+            if ($finished -and (Test-Path $png)) {
+                return $png
+            }
+
+            $why = if ($finished) { 'produced no PNG' } else { 'timed out' }
+            $edgeLog = (@($stdout, $stderr) | Where-Object { Test-Path $_ } | ForEach-Object { Get-Content $_ }) -join "`n"
+            Write-Warning "Edge $why rendering $svgName at $size px (attempt $attempt of 3)."
+        }
+        throw "Edge couldn't render $svgName at $size px. Its last output:`n$edgeLog"
     }
 
     function Write-Ico([string]$path, [object[]]$entries) {
@@ -180,16 +202,16 @@ try {
         Write-Host "Wrote $path"
     }
 
-    $logo512 = Render-Png 'logo' 512
+    $logo512 = ConvertTo-Png 'logo' 512
     Copy-Item $logo512 (Join-Path $docs 'logo.png') -Force
     Write-Host "Wrote $(Join-Path $docs 'logo.png')"
 
-    $big = foreach ($s in 256, 64) { @{ Size = $s; Png = (Render-Png 'logo' $s) } }
-    $small = foreach ($s in 48, 40, 32, 24, 20, 16) { @{ Size = $s; Png = (Render-Png 'app-small' $s) } }
+    $big = foreach ($s in 256, 64) { @{ Size = $s; Png = (ConvertTo-Png 'logo' $s) } }
+    $small = foreach ($s in 48, 40, 32, 24, 20, 16) { @{ Size = $s; Png = (ConvertTo-Png 'app-small' $s) } }
     Write-Ico (Join-Path $assets 'app.ico') (@($big) + @($small))
 
     foreach ($tray in 'tray-visible', 'tray-hidden') {
-        $entries = foreach ($s in 64, 48, 40, 32, 24, 20, 16) { @{ Size = $s; Png = (Render-Png $tray $s) } }
+        $entries = foreach ($s in 64, 48, 40, 32, 24, 20, 16) { @{ Size = $s; Png = (ConvertTo-Png $tray $s) } }
         Write-Ico (Join-Path $assets "$tray.ico") @($entries)
     }
 }

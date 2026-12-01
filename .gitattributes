@@ -1,0 +1,6 @@
+# Text files are stored with LF in the repo and checked out with the platform's line endings,
+# so regenerated files (e.g. build\Render-Logo.ps1 output) don't show up as modified.
+* text=auto
+
+*.ico binary
+*.png binary

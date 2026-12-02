@@ -68,7 +68,8 @@ internal sealed class TeamsMeetingControls : IMeetingControls, IDisposable
 
         for (int pass = 0; pass < 2; pass++)
         {
-            var windows = TeamsWindowFinder.Find(_rules.ProcessName).Windows
+            var teams = TeamsWindowFinder.Find(_rules.ProcessName);
+            var windows = teams.Windows
                 .Where(w => w.IsVisible)
                 .OrderBy(w => w.ClassName == MeetingWindowClass ? 0 : 1)
                 .ToList();
@@ -94,7 +95,8 @@ internal sealed class TeamsMeetingControls : IMeetingControls, IDisposable
                         _root = root;
                         _title = window.Title;
                         _buttons[device] = button;
-                        _log.Info($"Meeting window {IdOf(_hwnd)} \"{_title}\" found by its {device} button ({button.FoundBy}).");
+                        _log.Info($"Meeting window {IdOf(_hwnd)} \"{_title}\" found by its {device} button ({button.FoundBy}); " +
+                                  $"Teams {(teams.Version.Length > 0 ? teams.Version : "version unknown")}.");
                         return new MeetingInfo(IdOf(_hwnd), _title);
                     }
                 }

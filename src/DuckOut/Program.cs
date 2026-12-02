@@ -40,11 +40,11 @@ internal static class Program
                 return options.Error is null ? ExitCodes.Ok : ExitCodes.Usage;
 
             default:
-                return RunTray();
+                return RunTray(options.DryRun);
         }
     }
 
-    private static int RunTray()
+    private static int RunTray(bool dryRun)
     {
         using var mutex = new Mutex(initiallyOwned: true, SingleInstanceMutex, out bool createdNew);
         if (!createdNew)
@@ -60,7 +60,7 @@ internal static class Program
 
         ApplicationConfiguration.Initialize();
         var settings = SettingsStore.Load(AppPaths.SettingsPath);
-        using var context = new TrayApplicationContext(settings, log);
+        using var context = new TrayApplicationContext(settings, log, dryRun);
         Application.Run(context);
         return ExitCodes.Ok;
     }

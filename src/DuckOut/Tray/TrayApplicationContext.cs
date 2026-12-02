@@ -47,9 +47,12 @@ internal sealed class TrayApplicationContext : ApplicationContext, INotifier, IH
     private bool _exiting;
     private bool _hotkeyDialogOpen;
 
-    public TrayApplicationContext(SettingsLoadResult load, FileLog log)
+    private readonly bool _dryRun;
+
+    public TrayApplicationContext(SettingsLoadResult load, FileLog log, bool dryRun = false)
     {
         _log = log;
+        _dryRun = dryRun;
         _settings = load.Settings;
         _settingsWritable = load.Errors.Count == 0;
 
@@ -61,7 +64,7 @@ internal sealed class TrayApplicationContext : ApplicationContext, INotifier, IH
 
         _normalIcon = LoadIcon("tray-visible.ico");
         _hiddenIcon = LoadIcon("tray-hidden.ico");
-        _overlay = new CountdownOverlay(log) { Corner = _settings.OverlayCorner };
+        _overlay = new CountdownOverlay(log) { Corner = _settings.OverlayCorner, DryRun = dryRun };
 
         // ---- menu ----
         var menu = new ContextMenuStrip();
@@ -120,7 +123,8 @@ internal sealed class TrayApplicationContext : ApplicationContext, INotifier, IH
         // ---- engine ----
         _worker = new SerialWorker(log);
         _controls = new TeamsMeetingControls(SettingsStore.Compile(_settings), log);
-        _coordinator = new HideCoordinator(_controls, new SystemClock(), new WorkerScheduler(_worker), this, this, log,
+        IMeetingControls controls = dryRun ? new DryRunMeetingControls(_controls, log) : _controls;
+        _coordinator = new HideCoordinator(controls, new SystemClock(), new WorkerScheduler(_worker), this, this, log,
             SettingsStore.ToOptions(_settings));
 
         _hotkey = new HotkeyWindow();
@@ -134,7 +138,11 @@ internal sealed class TrayApplicationContext : ApplicationContext, INotifier, IH
         _worker.Post(_coordinator.Watch); // warm the cache now
 
         _log.Info($"DuckOut {Application.ProductVersion} started from {Environment.ProcessPath}. Settings: {AppPaths.SettingsPath}" +
-                  (load.CreatedFile ? " (created with defaults)" : ""));
+                  (load.CreatedFile ? " (created with defaults)" : "") + (dryRun ? " DRY RUN: nothing will be pressed." : ""));
+        _log.Info($"In effect: Hotkey={_settings.Hotkey}, DurationSeconds={_settings.DurationSeconds:0.#}, Devices={_settings.Devices}, " +
+                  $"RepeatPress={_settings.RepeatPress}, Overlay={(_settings.ShowOverlay ? _settings.OverlayCorner.ToString() : "off")}, " +
+                  $"Teams.ProcessName={_settings.Teams.ProcessName}, Teams.ConfirmTimeoutMs={_settings.Teams.ConfirmTimeoutMs}" +
+                  (load.Errors.Count > 0 ? " (built-in defaults: the settings file has errors)" : ""));
         if (load.Errors.Count > 0)
         {
             foreach (var error in load.Errors)
@@ -146,7 +154,9 @@ internal sealed class TrayApplicationContext : ApplicationContext, INotifier, IH
         }
         else if (hotkeyOk)
         {
-            Info("DuckOut is running", $"Press {_hotkey.Current} to hide from your Teams meeting for {_settings.DurationSeconds:0.#} s.");
+            Info(dryRun ? "DuckOut is running (DRY RUN)" : "DuckOut is running",
+                $"Press {_hotkey.Current} to hide from your Teams meeting for {_settings.DurationSeconds:0.#} s." +
+                (dryRun ? " Dry run: it only logs what it would press." : ""));
         }
     }
 
@@ -379,7 +389,8 @@ internal sealed class TrayApplicationContext : ApplicationContext, INotifier, IH
         {
             return;
         }
-        _icon.Text = _hotkey.Current is { } hk ? $"DuckOut: press {hk} to hide" : "DuckOut: no hotkey (use the menu)";
+        string text = _hotkey.Current is { } hk ? $"DuckOut: press {hk} to hide" : "DuckOut: no hotkey (use the menu)";
+        _icon.Text = _dryRun ? text + " (dry run)" : text;
     }
 
     private void Balloon(string title, string message, ToolTipIcon icon, int timeoutMs) =>

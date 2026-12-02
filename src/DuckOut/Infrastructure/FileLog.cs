@@ -5,20 +5,26 @@ using DuckOut.Core;
 namespace DuckOut.Infrastructure;
 
 /// <summary>
-/// Daily rolling log (duckout-yyyyMMdd.log), kept for <see cref="RetainDays"/> days. Lines are queued and
-/// written on a background thread so logging never adds latency to a hide.
+/// Daily rolling log (duckout-yyyyMMdd.log), kept for <see cref="RetainDays"/> days. A day's file rolls over
+/// to duckout-yyyyMMdd-1.log, -2, ... once it reaches <see cref="MaxFileBytes"/>. Lines are queued and written
+/// on a background thread so logging never adds latency to a hide.
 /// </summary>
 internal sealed class FileLog : ILog, IDisposable
 {
     public const int RetainDays = 14;
+    public const long MaxFileBytes = 5 * 1024 * 1024;
 
     private readonly BlockingCollection<(DateTime At, string Line)> _queue = new(boundedCapacity: 10_000);
     private readonly Thread _writer;
     private readonly string _directory;
+    private readonly int _retainDays;
+    private readonly long _maxFileBytes;
 
-    public FileLog(string directory)
+    public FileLog(string directory, int retainDays = RetainDays, long maxFileBytes = MaxFileBytes)
     {
         _directory = directory;
+        _retainDays = retainDays;
+        _maxFileBytes = maxFileBytes;
         Directory.CreateDirectory(directory);
         PurgeOldFiles();
         _writer = new Thread(WriteLoop) { IsBackground = true, Name = "DuckOut log" };
@@ -74,12 +80,23 @@ internal sealed class FileLog : ILog, IDisposable
         }
     }
 
-    private string PathFor(DateTime day) =>
-        Path.Combine(_directory, $"duckout-{day.ToString("yyyyMMdd", CultureInfo.InvariantCulture)}.log");
+    /// <summary>Today's file, or the next numbered one if it has reached the size cap.</summary>
+    private string PathFor(DateTime day)
+    {
+        string stem = "duckout-" + day.ToString("yyyyMMdd", CultureInfo.InvariantCulture);
+        for (int i = 0; ; i++)
+        {
+            string path = Path.Combine(_directory, i == 0 ? $"{stem}.log" : $"{stem}-{i}.log");
+            if (!File.Exists(path) || new FileInfo(path).Length < _maxFileBytes)
+            {
+                return path;
+            }
+        }
+    }
 
     private void PurgeOldFiles()
     {
-        var cutoff = DateTime.Now.Date.AddDays(-RetainDays);
+        var cutoff = DateTime.Now.Date.AddDays(-_retainDays);
         foreach (var file in Directory.EnumerateFiles(_directory, "duckout-*.log"))
         {
             try

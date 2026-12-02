@@ -19,6 +19,7 @@ internal sealed record CommandLineOptions
     public bool AllWindows { get; init; }
     public int MaxNodes { get; init; } = CommandLine.DefaultMaxNodes;
     public string? ProcessName { get; init; }
+    public bool DryRun { get; init; }
     public string? Error { get; init; }
 }
 
@@ -31,7 +32,8 @@ internal static class CommandLine
 
         Usage:
           DuckOut.exe                         Run in the tray (the hotkey hides you).
-          DuckOut.exe --status                Show the meeting's mic and camera state (read-only).
+          DuckOut.exe --dry-run               Run in the tray, but only log what it would press.
+          DuckOut.exe --status               Show the meeting's mic and camera state (read-only).
           DuckOut.exe --overlay-demo          Show the countdown overlay for 5 s (to check its corner).
           DuckOut.exe --dump [options]        Write a UI Automation dump of the Teams meeting window.
           DuckOut.exe --help
@@ -63,6 +65,9 @@ internal static class CommandLine
                     break;
                 case "--status":
                     options = options with { Mode = RunMode.Status };
+                    break;
+                case "--dry-run":
+                    options = options with { DryRun = true };
                     break;
                 case "--help" or "-h" or "/?" or "-?":
                     return options with { Mode = RunMode.Help };
@@ -108,6 +113,10 @@ internal static class CommandLine
         if (usesDumpOptions && options.Mode != RunMode.Dump)
         {
             return Fail("--label, --out, --all, --max-nodes and --process only apply with --dump.");
+        }
+        if (options.DryRun && options.Mode != RunMode.Tray)
+        {
+            return Fail("--dry-run applies to the tray app only (run DuckOut.exe --dry-run on its own).");
         }
 
         return options;

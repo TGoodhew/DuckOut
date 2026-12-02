@@ -7,7 +7,7 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <Deterministic>true</Deterministic>
 
-    <Version>0.1.0</Version>
+    <Version>1.0.0</Version>
     <Company>The Schnauzer Group LLC</Company>
     <Product>DuckOut</Product>
     <Copyright>© 2026 The Schnauzer Group LLC</Copyright>

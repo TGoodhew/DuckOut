@@ -49,6 +49,10 @@ internal sealed class CountdownOverlay : Form
     [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
     public OverlayCorner Corner { get; set; } = OverlayCorner.BottomRight;
 
+    /// <summary>In --dry-run mode the badge says "Dry run" instead of "Hidden".</summary>
+    [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
+    public bool DryRun { get; set; }
+
     protected override bool ShowWithoutActivation => true;
 
     protected override CreateParams CreateParams
@@ -66,7 +70,7 @@ internal sealed class CountdownOverlay : Form
     public void ShowCountdown(TimeSpan remaining)
     {
         _deadlineMs = Environment.TickCount64 + (long)remaining.TotalMilliseconds;
-        _text = FormatText(remaining);
+        _text = FormatText(remaining, DryRun);
         var screen = Screen.FromPoint(Cursor.Position);
         ComputeLayout();
         Location = Place(screen.WorkingArea, Size, Corner, Scale(MarginPx));
@@ -88,10 +92,10 @@ internal sealed class CountdownOverlay : Form
     }
 
     /// <summary>The text after the emoji for <paramref name="remaining"/>: whole seconds, rounded up.</summary>
-    internal static string FormatText(TimeSpan remaining) =>
+    internal static string FormatText(TimeSpan remaining, bool dryRun = false) =>
         remaining <= TimeSpan.Zero
             ? "Restoring…"
-            : $"Hidden — {((long)Math.Ceiling(remaining.TotalMilliseconds) + 999) / 1000}";
+            : $"{(dryRun ? "Dry run" : "Hidden")} — {((long)Math.Ceiling(remaining.TotalMilliseconds) + 999) / 1000}";
 
     /// <summary>Top-left position for a window of <paramref name="size"/> in a corner of <paramref name="area"/>.</summary>
     internal static Point Place(Rectangle area, Size size, OverlayCorner corner, int margin) => corner switch
@@ -153,7 +157,7 @@ internal sealed class CountdownOverlay : Form
     internal static OverlayLayout MeasureLayout(Font emojiFont, Font textFont, int padX, int padY, int gap)
     {
         var emoji = TextRenderer.MeasureText(Emoji, emojiFont, Size.Empty, MeasureFlags);
-        var widest = new[] { "Hidden — 10", "Restoring…" }
+        var widest = new[] { "Hidden — 10", "Dry run — 10", "Restoring…" }
             .Select(t => TextRenderer.MeasureText(t, textFont, Size.Empty, MeasureFlags))
             .Aggregate((a, b) => new Size(Math.Max(a.Width, b.Width), Math.Max(a.Height, b.Height)));
         int height = new[] { emoji.Height, widest.Height, emojiFont.Height, textFont.Height }.Max();
@@ -167,7 +171,7 @@ internal sealed class CountdownOverlay : Form
 
     private void UpdateText(long nowMs)
     {
-        string text = FormatText(TimeSpan.FromMilliseconds(_deadlineMs - nowMs));
+        string text = FormatText(TimeSpan.FromMilliseconds(_deadlineMs - nowMs), DryRun);
         if (_text != text)
         {
             _text = text;

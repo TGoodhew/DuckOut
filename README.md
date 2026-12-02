@@ -32,6 +32,7 @@ Tested with Teams 26304.1207.5384.858 on Windows 11.
 - [Logs, dumps and privacy](#logs-dumps-and-privacy)
 - [Troubleshooting](#troubleshooting)
 - [Building](#building)
+- [Contributing](#contributing) · [License](#license)
 
 ## Installing
 
@@ -54,8 +55,8 @@ registry, and removing it is just deleting two folders.
 
 ### 1. Download
 
-1. Open the repository's **Releases** page: <https://github.com/TGoodhew/DuckOut/releases>. The repository is
-   private, so you need to be signed in to GitHub with access to it.
+1. Open the **Releases** page: <https://github.com/TGoodhew/DuckOut/releases>. It's public, so you don't need
+   a GitHub account.
 2. Under the latest release (for example **DuckOut 1.0.0**), open **Assets** and download `DuckOut.exe`.
    It goes to your **Downloads** folder.
 3. Leave the release page open: its notes list the file's **SHA-256** hash, which you'll check next.
@@ -453,3 +454,17 @@ works, unsigned, with a warning. It refuses to run while DuckOut is running from
 | `src/DuckOut/Tray` | Tray app, countdown badge, hotkey window and dialog, Startup shortcut |
 | `src/DuckOut/Discovery` | `--dump`: finding the meeting window and writing the report |
 | `tests/DuckOut.Tests` | Unit tests; the UIA layer is faked through `IMeetingControls` |
+
+## Contributing
+
+Bug reports and ideas are welcome as [GitHub issues](https://github.com/TGoodhew/DuckOut/issues). If DuckOut
+stops working after a Teams update, the most useful report includes your Teams version (Teams →
+Settings → About Teams) and the output of `DuckOut.exe --status`. Please **don't attach raw discovery
+dumps**: they contain meeting titles and participant names. Copy just the mic and camera button entries.
+
+DuckOut isn't affiliated with or endorsed by Microsoft. Microsoft Teams is a trademark of Microsoft
+Corporation.
+
+## License
+
+[MIT](LICENSE) © 2026 The Schnauzer Group LLC.
